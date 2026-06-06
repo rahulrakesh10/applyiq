@@ -6,7 +6,8 @@ import {
   updateApplicationStatus,
   deleteApplication,
   scoreApplicationATS,
-  tailorApplicationResume
+  tailorApplicationResume,
+  quickScanATS
 } from '../controllers/applications';
 import authenticateJWT from '../middleware/auth';
 
@@ -16,6 +17,7 @@ const router = Router();
 router.use(authenticateJWT);
 
 router.post('/', createApplication);
+router.post('/quick-scan', quickScanATS);
 router.get('/', getApplications);
 router.get('/:id', getApplicationById);
 router.patch('/:id', updateApplicationStatus);

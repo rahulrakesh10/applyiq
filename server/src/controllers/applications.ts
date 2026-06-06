@@ -354,3 +354,42 @@ export const tailorApplicationResume = async (req: AuthenticatedRequest, res: Re
     return res.status(500).json({ error: error.message || 'Internal server error while tailoring resume' });
   }
 };
+
+export const quickScanATS = async (req: AuthenticatedRequest, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    const { resumeId, resumeContent, jobDescription } = req.body;
+
+    if (!userId) {
+      return res.status(401).json({ error: 'Unauthorized: User ID missing' });
+    }
+
+    if (!jobDescription) {
+      return res.status(400).json({ error: 'Job description is required' });
+    }
+
+    let contentToScan = '';
+    if (resumeId) {
+      const resume = await prisma.resume.findFirst({
+        where: { id: resumeId, userId }
+      });
+      if (!resume) {
+        return res.status(400).json({ error: 'Invalid resume ID or unauthorized' });
+      }
+      contentToScan = resume.content;
+    } else if (resumeContent) {
+      contentToScan = resumeContent;
+    } else {
+      return res.status(400).json({ error: 'Please provide either a resumeId or raw resumeContent' });
+    }
+
+    // Call Gemini ATS scoring service
+    const analysisResult = await scoreATS(contentToScan, jobDescription);
+
+    return res.status(200).json(analysisResult);
+  } catch (error: any) {
+    console.error('Quick Scan error:', error);
+    return res.status(500).json({ error: error.message || 'Internal server error during Quick Scan' });
+  }
+};
+

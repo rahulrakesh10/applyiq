@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Kanban } from './Kanban';
 import { Resumes } from './Resumes';
+import { QuickScan } from './QuickScan';
 import { ApplicationDetails } from './ApplicationDetails';
 import { apiRequest } from '../utils/api';
 
@@ -10,7 +11,7 @@ interface DashboardProps {
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
-  const [activeMenu, setActiveMenu] = useState<'board' | 'resumes'>('board');
+  const [activeMenu, setActiveMenu] = useState<'board' | 'resumes' | 'scan'>('board');
   const [selectedApplication, setSelectedApplication] = useState<any>(null);
   const [resumes, setResumes] = useState<any[]>([]);
 
@@ -34,6 +35,12 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
   const handleBackToBoard = () => {
     setSelectedApplication(null);
     fetchResumes(); // refresh list to ensure latest data
+  };
+
+  const handleSaveSuccess = () => {
+    setActiveMenu('board');
+    setSelectedApplication(null);
+    fetchResumes();
   };
 
   return (
@@ -73,6 +80,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
           >
             <span style={styles.navIcon}>📄</span> Resumes
           </button>
+
+          <button 
+            style={{ 
+              ...styles.navItem, 
+              background: activeMenu === 'scan' ? 'rgba(99, 102, 241, 0.15)' : 'transparent',
+              color: activeMenu === 'scan' ? '#ffffff' : 'var(--text-muted)'
+            }}
+            onClick={() => {
+              setActiveMenu('scan');
+              setSelectedApplication(null);
+            }}
+          >
+            <span style={styles.navIcon}>🔍</span> Quick Scan
+          </button>
         </nav>
 
         <div style={styles.userSection}>
@@ -96,8 +117,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
           />
         ) : activeMenu === 'board' ? (
           <Kanban onSelectApplication={handleSelectApplication} />
-        ) : (
+        ) : activeMenu === 'resumes' ? (
           <Resumes />
+        ) : (
+          <QuickScan resumes={resumes} onSaveSuccess={handleSaveSuccess} />
         )}
       </main>
     </div>
