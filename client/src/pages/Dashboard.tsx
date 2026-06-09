@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Kanban } from './Kanban';
 import { Resumes } from './Resumes';
 import { QuickScan } from './QuickScan';
+import { ReferralAI } from './ReferralAI';
 import { ApplicationDetails } from './ApplicationDetails';
 import { apiRequest } from '../utils/api';
 
@@ -11,7 +12,7 @@ interface DashboardProps {
 }
 
 export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
-  const [activeMenu, setActiveMenu] = useState<'board' | 'resumes' | 'scan'>('board');
+  const [activeMenu, setActiveMenu] = useState<'board' | 'resumes' | 'scan' | 'referral'>('board');
   const [selectedApplication, setSelectedApplication] = useState<any>(null);
   const [resumes, setResumes] = useState<any[]>([]);
 
@@ -94,6 +95,20 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
           >
             <span style={styles.navIcon}>🔍</span> Quick Scan
           </button>
+
+          <button 
+            style={{ 
+              ...styles.navItem, 
+              background: activeMenu === 'referral' ? 'rgba(99, 102, 241, 0.15)' : 'transparent',
+              color: activeMenu === 'referral' ? '#ffffff' : 'var(--text-muted)'
+            }}
+            onClick={() => {
+              setActiveMenu('referral');
+              setSelectedApplication(null);
+            }}
+          >
+            <span style={styles.navIcon}>🤝</span> Referral AI
+          </button>
         </nav>
 
         <div style={styles.userSection}>
@@ -119,8 +134,10 @@ export const Dashboard: React.FC<DashboardProps> = ({ user, onLogout }) => {
           <Kanban onSelectApplication={handleSelectApplication} />
         ) : activeMenu === 'resumes' ? (
           <Resumes />
-        ) : (
+        ) : activeMenu === 'scan' ? (
           <QuickScan resumes={resumes} onSaveSuccess={handleSaveSuccess} />
+        ) : (
+          <ReferralAI resumes={resumes} />
         )}
       </main>
     </div>

@@ -45,21 +45,33 @@ Set your IDE or editor active workspace to the project directory:
 ```
 
 ### 2. Configure Environment Variables
-Inside the `server/` directory, configure your `.env` settings:
-```bash
-cd server
-cp .env.example .env
-```
-Ensure you update the `GEMINI_API_KEY` and `JWT_SECRET` inside `server/.env`:
-```env
-PORT=5000
-DATABASE_URL=postgresql://postgres:postgres@localhost:5432/applyiq?schema=public
-JWT_SECRET=your_custom_jwt_secret_here
-GEMINI_API_KEY=your_gemini_api_key_here
-```
+
+Create and configure the `.env` settings at both the root level (for Docker Compose database configuration) and the `server/` directory (for application settings):
+
+- **Root Environment (Database)**:
+  ```bash
+  cp .env.example .env
+  ```
+  Ensure you update the database credentials if necessary (defaults to standard `postgres` password).
+
+- **Server Environment (API)**:
+  ```bash
+  cd server
+  cp .env.example .env
+  ```
+  Ensure you update the `GEMINI_API_KEY` and `JWT_SECRET` inside `server/.env`:
+  ```env
+  PORT=5000
+  DATABASE_URL=postgresql://postgres:postgres@localhost:5432/applyiq?schema=public
+  JWT_SECRET=your_custom_jwt_secret_here
+  GEMINI_API_KEY=your_gemini_api_key_here
+  ```
+
+---
 
 ### 3. Spin Up the Local Database
-Run the Docker Compose service from the project root to start PostgreSQL:
+
+Ensure you have copied the root `.env` file, then run the Docker Compose service from the project root to start PostgreSQL:
 ```bash
 docker-compose up -d
 ```
